@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="FitnessApp hizmet kataloğunu düzenleyin.">
+    <meta name="theme-color" content="#202620">
+    <title>Hizmet Yönetimi · FitnessApp</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="vendor/jquery.min.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="./" aria-label="FitnessApp ana sayfa">
+                <span class="brand-symbol" aria-hidden="true">F</span>
+                <span>FitnessApp</span>
+            </a>
+            <a class="current-page" href="#hizmetler" aria-current="page">Hizmetler</a>
+            <span class="device-note">Veriler bu tarayıcıda saklanır</span>
+        </div>
+    </header>
+
+    <main class="shell" id="hizmetler">
+        <section class="heading-row" aria-labelledby="page-title">
+            <div>
+                <h1 id="page-title">Hizmet yönetimi</h1>
+                <p class="subtitle">Spor salonu seanslarının süre, ücret ve durum bilgileri.</p>
+            </div>
+            <button class="primary-button" id="add-service" type="button"><span aria-hidden="true">+</span> Yeni hizmet</button>
+        </section>
+
+        <dl class="summary" aria-label="Hizmet özeti">
+            <div><dt>Toplam hizmet</dt><dd id="total-count">0</dd></div>
+            <div><dt>Aktif hizmet</dt><dd id="active-count">0</dd></div>
+            <div><dt>Ortalama seans süresi</dt><dd id="average-duration">–</dd></div>
+        </dl>
+
+        <p class="notice" id="notice" role="status" hidden></p>
+
+        <section class="catalog" aria-label="Hizmet listesi">
+            <div class="toolbar">
+                <div class="search-box">
+                    <label class="sr-only" for="search">Hizmet ara</label>
+                    <span class="search-symbol" aria-hidden="true"></span>
+                    <input type="search" id="search" placeholder="Hizmet ara…">
+                </div>
+                <div class="filters">
+                    <label for="status-filter">Durum</label>
+                    <select id="status-filter">
+                        <option value="all">Tümü</option>
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Pasif</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <caption class="sr-only">Spor salonu hizmetleri</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Hizmet</th>
+                            <th scope="col">Süre</th>
+                            <th scope="col">Ücret</th>
+                            <th scope="col">Durum</th>
+                            <th scope="col">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="service-rows"></tbody>
+                </table>
+            </div>
+            <p class="result-count" id="result-count" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <template id="service-row-template">
+        <tr>
+            <th scope="row">
+                <div class="service-name-cell">
+                    <span class="service-mark" aria-hidden="true"></span>
+                    <div>
+                        <span class="service-title"></span>
+                        <span class="service-description"></span>
+                    </div>
+                </div>
+            </th>
+            <td class="service-duration"></td>
+            <td class="service-price"></td>
+            <td><span class="service-status"></span></td>
+            <td>
+                <div class="row-actions">
+                    <button class="edit-button" type="button" data-action="edit">Düzenle</button>
+                    <button class="delete-button" type="button" data-action="delete">Sil</button>
+                </div>
+            </td>
+        </tr>
+    </template>
+
+    <dialog id="service-dialog" aria-labelledby="service-dialog-title">
+        <form id="service-form">
+            <h2 id="service-dialog-title">Yeni hizmet</h2>
+            <input type="hidden" id="service-id">
+            <label for="service-name">Hizmet adı</label>
+            <input id="service-name" required minlength="2" maxlength="60" autofocus>
+
+            <label for="service-description">Açıklama <span class="optional">(isteğe bağlı)</span></label>
+            <textarea id="service-description" rows="3" maxlength="160"></textarea>
+
+            <div class="field-row">
+                <div>
+                    <label for="service-duration">Süre (dakika)</label>
+                    <input id="service-duration" type="number" required min="1" max="480" step="1">
+                </div>
+                <div>
+                    <label for="service-price">Ücret (TL)</label>
+                    <input id="service-price" type="number" required min="0" max="999999" step="0.01">
+                </div>
+            </div>
+
+            <label class="checkbox-label" for="service-active">
+                <input type="checkbox" id="service-active" checked> Hizmet aktif
+            </label>
+            <p class="dialog-error" id="service-error" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button class="secondary-button" type="button" data-close-dialog>Vazgeç</button>
+                <button class="primary-button" type="submit" id="save-service">Hizmeti kaydet</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+        <form id="delete-form">
+            <h2 id="delete-dialog-title">Hizmeti sil</h2>
+            <p><strong id="delete-service-name"></strong> listeden kaldırılacak.</p>
+            <input type="hidden" id="delete-service-id">
+            <p class="dialog-error" id="delete-error" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button class="secondary-button" type="button" data-close-dialog autofocus>Vazgeç</button>
+                <button class="danger-button" type="submit">Hizmeti sil</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>
